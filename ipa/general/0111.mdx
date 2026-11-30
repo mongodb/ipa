@@ -105,11 +105,15 @@ components:
 
 </Guideline>
 
-<Guideline id="IPA-111-must-server-owned-read-only-true" given="schema" enforcement="automatable" effort="check">
+<Guideline id="IPA-111-must-server-owned-read-only-true" given="schema" enforcement="review" effort="reason">
 
 In OpenAPI, server-owned fields **must** have `readOnly: true`
 
 <Guideline.Details>
+
+`effective*` fields are checked automatically by
+`IPA-111-must-effective-value-read-only-true`. General server-owned fields have
+no separate ownership marker in OpenAPI, so this check stays a review rule.
 
 <Example.Correct>
 
@@ -130,6 +134,31 @@ components:
 </Example.Reason>
 
 </Example.Correct>
+
+<Example.Incorrect>
+
+```yaml
+components:
+  schemas:
+    Cluster:
+      type: object
+      properties:
+        stateName:
+          type: string
+```
+
+<Example.Reason>
+  `stateName` is server-owned, but the schema omits `readOnly: true`, so clients
+  and tooling cannot tell that the field is not settable.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Workflow>
+  <Workflow.Step>Identify the server-owned fields in the schema.</Workflow.Step>
+  <Workflow.Step>Confirm each has `readOnly: true`.</Workflow.Step>
+  <Workflow.Step>Flag any server-owned field missing the marker.</Workflow.Step>
+</Workflow>
 
 </Guideline.Details>
 
