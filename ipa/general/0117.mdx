@@ -522,8 +522,11 @@ parameters:
 
 <Guideline id="IPA-117-should-prefix-deprecated-descriptions" given={["schema", "parameter"]} enforcement="automatable" effort="check">
 
-The description of a deprecated property or parameter **should** start with
-`Deprecated:` followed by a space.
+The description of a deprecated property or parameter **should** keep the
+original description of what it does and add a paragraph that starts with
+`Deprecated:` followed by a space. A paragraph is separated from the rest of the
+description by an empty line; a `Deprecated:` that follows a single line break
+is part of the previous paragraph.
 
 <Guideline.Details>
 
@@ -541,13 +544,15 @@ components:
         amount:
           type: number
           deprecated: true
-          description: >-
-            Deprecated: use `total` instead. Legacy name for the invoice total.
+          description: |-
+            Legacy name for the invoice total.
+
+            Deprecated: use `total` instead.
 ```
 
 <Example.Reason>
-  The `Deprecated:` prefix marks the deprecation clearly, names the replacement,
-  and keeps the field's description.
+  The original description is kept, and the `Deprecated:` paragraph marks the
+  deprecation clearly and names the replacement.
 </Example.Reason>
 
 </Example.Correct>
@@ -567,8 +572,32 @@ components:
 ```
 
 <Example.Reason>
-  Without the `Deprecated:` prefix, the deprecation is not recognizable from the
-  description, even though it names the replacement.
+  Without a `Deprecated:` paragraph, the deprecation is not recognizable from
+  the description, even though it names the replacement.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Example.Incorrect>
+
+```yaml
+components:
+  schemas:
+    Invoice:
+      type: object
+      properties:
+        amount:
+          type: number
+          deprecated: true
+          description: |-
+            Legacy name for the invoice total.
+            Deprecated: use `total` instead.
+```
+
+<Example.Reason>
+  `Deprecated:` follows a single line break, so Markdown renders it in the same
+  paragraph as the rest of the description. It must start its own paragraph,
+  after an empty line.
 </Example.Reason>
 
 </Example.Incorrect>
