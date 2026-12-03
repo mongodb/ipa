@@ -7,7 +7,9 @@ state: adopt
 
 An API may define singleton resources. A singleton resource **must** always
 exist by virtue of the existence of its parent, with one and exactly one per
-parent.
+parent. The exception is a
+[top-level singleton resource](0113.mdx#top-level-singleton-resources), which
+exists by virtue of the caller or the API context.
 
 ## Guidance
 
@@ -200,6 +202,169 @@ GET /groups/${groupId}/settings
 ###
 PATCH /groups/${groupId}/settings
 ```
+
+### Top-Level Singleton Resources
+
+Some singleton resources have no parent resource. They exist by virtue of the
+caller or the API context, for example the current user (`/me`). These top-level
+singleton resources are allowed, but the API **must** declare them explicitly.
+
+<Guidelines>
+
+<Guideline id="IPA-113-top-level-must-use-singleton-extension" given="resource" enforcement="review" effort="check">
+
+Top-level singleton resources **must** set `x-xgen-IPA-singleton: true` on their
+path
+
+- The extension is only valid on a top-level resource path without a Create
+  (POST) method or an instance path such as `/me/{id}`. It **must not** be used
+  with the `pageNum` or `itemsPerPage` query parameters, and the Get response
+  **must not** be an array or a paginated list. Misuse is reported by
+  `xgen-IPA-113-singleton-extension-is-valid`
+- Singleton resources with a parent do not need the extension
+- A top-level resource without the extension is a regular resource and **must**
+  follow the standard method guidance, including List
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+paths:
+  /me:
+    x-xgen-IPA-singleton: true
+    get:
+      operationId: getCurrentUser
+```
+
+<Example.Reason>
+  The top-level singleton `me` is addressed without an identifier or a parent,
+  and opts in with `x-xgen-IPA-singleton: true`. It defines Get and no Create,
+  so it needs no `x-xgen-IPA-exception` for the List and pagination guidelines.
+</Example.Reason>
+
+</Example.Correct>
+
+<Example.Incorrect>
+
+```yaml
+paths:
+  /me:
+    get:
+      operationId: getCurrentUser
+```
+
+<Example.Reason>
+  Without the extension, `/me` is treated as a regular collection of the
+  resource `me`. It then needs List, pagination and the other collection guidance, or
+  an exception for each guideline it cannot follow.
+</Example.Reason>
+</Example.Incorrect>
+
+<Example.Incorrect>
+
+```yaml
+paths:
+  /me:
+    x-xgen-IPA-singleton: true
+    get:
+      operationId: getCurrentUser
+    post:
+      operationId: createCurrentUser
+```
+
+<Example.Reason>
+  A singleton must not define Create. The extension is not valid on a resource
+  with a `post`, so `/me` is a collection and not a singleton.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Example.Incorrect>
+
+```yaml
+paths:
+  /me:
+    x-xgen-IPA-singleton: true
+    get:
+      operationId: listCurrentUsers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedCurrentUserResponse"
+```
+
+<Example.Reason>
+  A singleton returns one resource. A paginated or array response is a List
+  method, so the resource is a collection and the extension is not valid.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Workflow>
+  <Workflow.Step>
+    Identify each top-level resource whose Get returns a single instance without
+    an identifier, such as `/me`.
+  </Workflow.Step>
+  <Workflow.Step>
+    Confirm its path sets `x-xgen-IPA-singleton: true`. A linter cannot tell an
+    unmarked top-level singleton from a collection.
+  </Workflow.Step>
+  <Workflow.Step>
+    Flag any such resource that lacks the extension.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-113-top-level-should-be-scoped-to-caller" given="resource" enforcement="review" effort="reason">
+
+Top-level singleton resources **should** represent a single instance scoped to
+the caller or the API context, such as the current user or the current
+organization
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+paths:
+  /me:
+    x-xgen-IPA-singleton: true
+    get:
+      operationId: getCurrentUser
+```
+
+<Example.Reason>
+  There is exactly one current user for a request, so the resource has no
+  identifier and no parent to address it.
+</Example.Reason>
+
+</Example.Correct>
+
+<Workflow>
+  <Workflow.Step>
+    Find each path that sets `x-xgen-IPA-singleton: true`.
+  </Workflow.Step>
+  <Workflow.Step>
+    Confirm the resource has one instance for the caller or API context, and
+    that no consumer needs to list or create instances of it.
+  </Workflow.Step>
+  <Workflow.Step>
+    Flag any resource that has several instances. It is a collection and
+    **must** use a parent resource or the standard methods instead.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+</Guidelines>
 
 ### Read-Only Singleton Resources
 
