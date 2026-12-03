@@ -522,8 +522,9 @@ parameters:
 
 <Guideline id="IPA-117-should-prefix-deprecated-descriptions" given={["schema", "parameter"]} enforcement="automatable" effort="check">
 
-The description of a deprecated property or parameter **should** start with
-`Deprecated:` followed by a space.
+The description of a deprecated property or parameter **should** include a
+paragraph that starts with `Deprecated:` followed by a space. The original
+description may come first, with the `Deprecated:` paragraph after it.
 
 <Guideline.Details>
 
@@ -546,8 +547,35 @@ components:
 ```
 
 <Example.Reason>
-  The `Deprecated:` prefix marks the deprecation clearly, names the replacement,
-  and keeps the field's description.
+  The `Deprecated:` paragraph marks the deprecation clearly, names the
+  replacement, and keeps the field's description.
+</Example.Reason>
+
+</Example.Correct>
+
+<Example.Correct>
+
+```yaml
+components:
+  schemas:
+    Invoice:
+      type: object
+      properties:
+        total:
+          type: number
+          description: Total amount of the invoice.
+        amount:
+          type: number
+          deprecated: true
+          description: |-
+            Legacy name for the invoice total.
+
+            Deprecated: use `total` instead.
+```
+
+<Example.Reason>
+  The `Deprecated:` paragraph comes after the original description, so the
+  original description is kept and the deprecation is still recognizable.
 </Example.Reason>
 
 </Example.Correct>
@@ -567,8 +595,8 @@ components:
 ```
 
 <Example.Reason>
-  Without the `Deprecated:` prefix, the deprecation is not recognizable from the
-  description, even though it names the replacement.
+  No paragraph starts with `Deprecated:`, so the deprecation is not recognizable
+  from the description, even though it names the replacement.
 </Example.Reason>
 
 </Example.Incorrect>
