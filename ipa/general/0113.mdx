@@ -206,8 +206,9 @@ PATCH /groups/${groupId}/settings
 ### Top-Level Singleton Resources
 
 Some singleton resources have no parent resource. They exist by virtue of the
-caller or the API context, for example the current user (`/currentUser`). These top-level
-singleton resources are allowed, but the API **must** declare them explicitly.
+caller or the API context, for example the current user (`/currentUser`). These
+top-level singleton resources are allowed, but the API **must** declare them
+explicitly.
 
 <Guidelines>
 
@@ -217,9 +218,9 @@ Top-level singleton resources **must** set `x-xgen-IPA-singleton: true` on their
 path
 
 - The extension is only valid on a top-level resource path without a Create
-  (POST) method or an instance path such as `/currentUser/{id}`. It **must not** be used
-  with the `pageNum` or `itemsPerPage` query parameters, and the Get response
-  **must not** be an array or a paginated list. Misuse is reported by
+  (POST) method or an instance path such as `/currentUser/{id}`. It **must not**
+  be used with the `pageNum` or `itemsPerPage` query parameters, and the Get
+  response **must not** be an array or a paginated list. Misuse is reported by
   `xgen-IPA-113-singleton-extension-is-valid`
 - Singleton resources with a parent do not need the extension
 - A top-level resource without the extension is a regular resource and **must**
@@ -238,9 +239,10 @@ paths:
 ```
 
 <Example.Reason>
-  The top-level singleton `currentUser` is addressed without an identifier or a parent,
-  and opts in with `x-xgen-IPA-singleton: true`. It defines Get and no Create,
-  so it needs no `x-xgen-IPA-exception` for the List and pagination guidelines.
+  The top-level singleton `currentUser` is addressed without an identifier or a
+  parent, and opts in with `x-xgen-IPA-singleton: true`. It defines Get and no
+  Create, so it needs no `x-xgen-IPA-exception` for the List and pagination
+  guidelines.
 </Example.Reason>
 
 </Example.Correct>
