@@ -206,7 +206,7 @@ PATCH /groups/${groupId}/settings
 ### Top-Level Singleton Resources
 
 Some singleton resources have no parent resource. They exist by virtue of the
-caller or the API context, for example the current user (`/me`). These top-level
+caller or the API context, for example the current user (`/currentUser`). These top-level
 singleton resources are allowed, but the API **must** declare them explicitly.
 
 <Guidelines>
@@ -217,7 +217,7 @@ Top-level singleton resources **must** set `x-xgen-IPA-singleton: true` on their
 path
 
 - The extension is only valid on a top-level resource path without a Create
-  (POST) method or an instance path such as `/me/{id}`. It **must not** be used
+  (POST) method or an instance path such as `/currentUser/{id}`. It **must not** be used
   with the `pageNum` or `itemsPerPage` query parameters, and the Get response
   **must not** be an array or a paginated list. Misuse is reported by
   `xgen-IPA-113-singleton-extension-is-valid`
@@ -231,14 +231,14 @@ path
 
 ```yaml
 paths:
-  /me:
+  /currentUser:
     x-xgen-IPA-singleton: true
     get:
       operationId: getCurrentUser
 ```
 
 <Example.Reason>
-  The top-level singleton `me` is addressed without an identifier or a parent,
+  The top-level singleton `currentUser` is addressed without an identifier or a parent,
   and opts in with `x-xgen-IPA-singleton: true`. It defines Get and no Create,
   so it needs no `x-xgen-IPA-exception` for the List and pagination guidelines.
 </Example.Reason>
@@ -249,14 +249,14 @@ paths:
 
 ```yaml
 paths:
-  /me:
+  /currentUser:
     get:
       operationId: getCurrentUser
 ```
 
 <Example.Reason>
-  Without the extension, `/me` is treated as a regular collection of the
-  resource `me`. It then needs List, pagination and the other collection guidance, or
+  Without the extension, `/currentUser` is treated as a regular collection of the
+  resource `currentUser`. It then needs List, pagination and the other collection guidance, or
   an exception for each guideline it cannot follow.
 </Example.Reason>
 </Example.Incorrect>
@@ -265,7 +265,7 @@ paths:
 
 ```yaml
 paths:
-  /me:
+  /currentUser:
     x-xgen-IPA-singleton: true
     get:
       operationId: getCurrentUser
@@ -275,7 +275,7 @@ paths:
 
 <Example.Reason>
   A singleton must not define Create. The extension is not valid on a resource
-  with a `post`, so `/me` is a collection and not a singleton.
+  with a `post`, so `/currentUser` is a collection and not a singleton.
 </Example.Reason>
 
 </Example.Incorrect>
@@ -284,7 +284,7 @@ paths:
 
 ```yaml
 paths:
-  /me:
+  /currentUser:
     x-xgen-IPA-singleton: true
     get:
       operationId: listCurrentUsers
@@ -306,7 +306,7 @@ paths:
 <Workflow>
   <Workflow.Step>
     Identify each top-level resource whose Get returns a single instance without
-    an identifier, such as `/me`.
+    an identifier, such as `/currentUser`.
   </Workflow.Step>
   <Workflow.Step>
     Confirm its path sets `x-xgen-IPA-singleton: true`. A linter cannot tell an
@@ -333,7 +333,7 @@ organization
 
 ```yaml
 paths:
-  /me:
+  /currentUser:
     x-xgen-IPA-singleton: true
     get:
       operationId: getCurrentUser
