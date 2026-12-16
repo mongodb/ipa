@@ -1,0 +1,22 @@
+# Agent instructions
+
+This repository holds the IPA (Improvement Proposal for APIs) guidance published
+at <https://mongodb.github.io/ipa>. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+before changing a principle.
+
+## Writing guidance
+
+- Follow [IPA-3: IPA Style and Guidance](ipa/general/0003.mdx) when you write or
+  edit any IPA, in particular its
+  [Requirement Keywords](ipa/general/0003.mdx#requirement-keywords).
+- State every requirement with one of **must**, **must not**, **should**,
+  **should not** or **may**, in lower case and bold. Do not state a requirement
+  without a keyword ("returns no body", "is required"), and do not use the words
+  in other ways.
+- Keep the keyword in the guideline `id` in line with the prose: `must not` maps
+  to `must`, `should not` to `should`.
+
+## Checks
+
+Run `npm run lint` and `npm test` before you commit. Markdown and MDX are
+formatted with prettier (`npm run format:prettier`).
