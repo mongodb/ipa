@@ -81,6 +81,11 @@ messages, with their own language (`http`) instead of `yaml`. The check lives in
 
 ### Principles vs. guidelines
 
+IPA-1 ([Improvement Proposal for APIs](ipa/general/0001.mdx)) defines what an
+IPA is, the process for proposing and reviewing one, and the lifecycle `state`
+of a principle. IPA-3 ([IPA Style and Guidance](ipa/general/0003.mdx)) defines
+how to write one.
+
 An **IPA principle** is the whole document — the number, the title, the intro
 prose, and all its sections. It describes a design concern and the rationale
 behind it.

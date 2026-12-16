@@ -6,6 +6,10 @@ before changing a principle.
 
 ## Writing guidance
 
+- Read [IPA-1: Improvement Proposal for APIs](ipa/general/0001.mdx) for what an
+  IPA is, how IPAs are proposed and reviewed (Process), and what the `state` of
+  a principle (Experimental, Adopt, Deprecated, Retired) means. Set or change
+  `state` as it describes.
 - Follow [IPA-3: IPA Style and Guidance](ipa/general/0003.mdx) when you write or
   edit any IPA, in particular its
   [Requirement Keywords](ipa/general/0003.mdx#requirement-keywords).
