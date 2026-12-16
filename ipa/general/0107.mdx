@@ -204,6 +204,9 @@ The response body **must** be the same resource returned by the
 
 - The Update method **must** return the complete resource to avoid complexities
   for clients
+- An Update method that starts a [long-running operation](0132.mdx) returns no
+  body; the resource keeps its last successful state until the operation
+  succeeds
 
 <Guideline.Details>
 
@@ -427,6 +430,11 @@ The response status code **should** be
 
 - If the request for a _partial_ update is empty, the Update method **should**
   return a 200 response with no change to the resource
+- An Update method that starts a [long-running operation](0132.mdx) **must**
+  return
+  [`202 Accepted`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
+  instead, with no body, and follow IPA-132 for the `Location` header and the
+  Operations endpoint
 
 <Guideline.Details>
 
