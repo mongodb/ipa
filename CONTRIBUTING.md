@@ -81,12 +81,20 @@ messages, with their own language (`http`) instead of `yaml`. The check lives in
 
 ### Principles vs. guidelines
 
+IPA-1 ([Improvement Proposal for APIs](ipa/general/0001.mdx)) defines what an
+IPA is, the process for proposing and reviewing one, and the lifecycle `state`
+of a principle. IPA-3 ([IPA Style and Guidance](ipa/general/0003.mdx)) defines
+how to write one.
+
 An **IPA principle** is the whole document — the number, the title, the intro
 prose, and all its sections. It describes a design concern and the rationale
 behind it.
 
 A **guideline** is one atomic, normative statement inside a principle: a
-sentence carrying a **must**, **should**, or **may** (RFC 2119 keywords).
+sentence carrying a **must**, **should**, or **may** (RFC 2119 keywords), used
+as described in the
+[Requirement Keywords](ipa/general/0003.mdx#requirement-keywords) of IPA-3, in
+lower case and bold, with their negatives **must not** and **should not**.
 Guidelines are the enforceable units; the rest of the document is context around
 them.
 

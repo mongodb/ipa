@@ -148,6 +148,10 @@ components:
 The response body **must** be the same resource returned by the [Get](0104.mdx)
 method
 
+- If the method is a [long-running operation](0132.mdx), the response body
+  **must not** contain the resource, as the resource does not exist until the
+  operation succeeds
+
 <Guideline.Details>
 
 <Example.Correct>
@@ -272,6 +276,10 @@ paths:
 
 The response status code **must** be
 [201 Created](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201)
+
+- If the method is a [long-running operation](0132.mdx), the response status
+  code **must** be
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
 
 <Guideline.Details>
 
@@ -454,3 +462,7 @@ Examples:
 | Resource Identifier           | Operation ID         |
 | ----------------------------- | -------------------- |
 | `/groups/${groupId}/clusters` | `createGroupCluster` |
+
+## Further Reading
+
+- [IPA-132: Long-Running Operations](0132.mdx)

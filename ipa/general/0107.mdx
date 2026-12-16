@@ -204,6 +204,9 @@ The response body **must** be the same resource returned by the
 
 - The Update method **must** return the complete resource to avoid complexities
   for clients
+- If the method is a [long-running operation](0132.mdx), the response body
+  **must not** contain the resource, as the resource keeps its last successful
+  state until the operation succeeds
 
 <Guideline.Details>
 
@@ -427,6 +430,9 @@ The response status code **should** be
 
 - If the request for a _partial_ update is empty, the Update method **should**
   return a 200 response with no change to the resource
+- If the method is a [long-running operation](0132.mdx), the response status
+  code **must** be
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
 
 <Guideline.Details>
 
@@ -672,3 +678,7 @@ Examples:
 | -------------------------------------------- | --------------------- |
 | `/groups/${groupId}/clusters/${clusterName}` | `updateGroupCluster`  |
 | (Singleton) `/groups/${groupId}/settings`    | `updateGroupSettings` |
+
+## Further Reading
+
+- [IPA-132: Long-Running Operations](0132.mdx)
