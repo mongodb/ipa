@@ -148,8 +148,9 @@ components:
 The response body **must** be the same resource returned by the [Get](0104.mdx)
 method
 
-- A Create method that starts a [long-running operation](0132.mdx) returns no
-  body, as the resource does not exist until the operation succeeds
+- A Create method that is a [long-running operation](0132.mdx) **must not**
+  return the resource in the response body, as the resource does not exist until
+  the operation succeeds
 
 <Guideline.Details>
 

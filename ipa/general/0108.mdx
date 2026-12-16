@@ -212,9 +212,9 @@ successfully deleted
 - The Delete method **must not** return a successful response while any of the
   resource's internal state remains — settings, policies, or configurations the
   client can only manage through the resource itself
-- A Delete method that starts a [long-running operation](0132.mdx) responds with
-  `202 Accepted` once the request is accepted. The resource and its internal
-  state **must** be gone when the operation reaches a successful terminal state
+- A Delete method that is a [long-running operation](0132.mdx) **must** remove
+  the resource and its internal state before the operation reaches a successful
+  terminal state
 
 <Guideline.Details>
 

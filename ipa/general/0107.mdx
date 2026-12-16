@@ -204,9 +204,9 @@ The response body **must** be the same resource returned by the
 
 - The Update method **must** return the complete resource to avoid complexities
   for clients
-- An Update method that starts a [long-running operation](0132.mdx) returns no
-  body; the resource keeps its last successful state until the operation
-  succeeds
+- An Update method that is a [long-running operation](0132.mdx) **must not**
+  return the resource in the response body, as the resource keeps its last
+  successful state until the operation succeeds
 
 <Guideline.Details>
 
