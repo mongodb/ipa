@@ -99,6 +99,11 @@ The response **should** be empty
 - Empty response **must** return
   [204 No Content](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/204)
   status
+- A Delete method that starts a [long-running operation](0132.mdx) **must**
+  return
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
+  instead, and follow IPA-132 for the `Location` header and the Operations
+  endpoint
 
 <Guideline.Details>
 
@@ -121,6 +126,32 @@ paths:
 
 </Example.Correct>
 
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/clusters/{clusterName}:
+    delete:
+      operationId: deleteGroupCluster
+      responses:
+        "202":
+          description: The cluster deletion was accepted.
+          headers:
+            Location:
+              description: URI of the Operation that tracks the deletion.
+              schema:
+                type: string
+```
+
+<Example.Reason>
+  The deletion finishes after the request returns, so the method starts a
+  long-running operation. It returns `202 Accepted` with no body and a
+  `Location` header, as [IPA-132](0132.mdx) requires, instead of a `204` that
+  would report the resource as gone while it still exists.
+</Example.Reason>
+
+</Example.Correct>
+
 <Workflow>
   <Workflow.Step>
     For the delete operation, inspect the success response.
@@ -128,7 +159,9 @@ paths:
   <Workflow.Step>Confirm the response has no body.</Workflow.Step>
   <Workflow.Step>
     Confirm an empty response uses the `204 No Content` status code. Flag delete
-    operations that return a body or a different success status.
+    operations that return a body or a different success status, unless the
+    delete is a long-running operation that returns `202 Accepted` and meets
+    IPA-132.
   </Workflow.Step>
 </Workflow>
 
