@@ -99,9 +99,10 @@ The response **should** be empty
 - Empty response **must** return
   [204 No Content](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/204)
   status
-- A Delete method **should** return
-  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
-  if it is a [long-running operation](0132.mdx)
+  - If the method is a [long-running operation](0132.mdx), the response status
+    code **should** be
+    [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
+    instead
 
 <Guideline.Details>
 
@@ -212,9 +213,9 @@ successfully deleted
 - The Delete method **must not** return a successful response while any of the
   resource's internal state remains — settings, policies, or configurations the
   client can only manage through the resource itself
-- A Delete method that is a [long-running operation](0132.mdx) **must** remove
-  the resource and its internal state before the operation reaches a successful
-  terminal state
+  - If the method is a [long-running operation](0132.mdx), the resource and its
+    internal state **must** be gone when the operation reaches a successful
+    terminal state
 
 <Guideline.Details>
 
