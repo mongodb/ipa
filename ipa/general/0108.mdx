@@ -143,8 +143,8 @@ paths:
 ```
 
 <Example.Reason>
-  The deletion finishes after the request returns, so the method starts a
-  long-running operation. It returns `202 Accepted` with no body and a
+  Deleting a cluster is a long-running operation, so the method returns before
+  the deletion is finished. It returns `202 Accepted` with no body and a
   `Location` header, as [IPA-132](0132.mdx) requires, instead of a `204` that
   would report the resource as gone while it still exists.
 </Example.Reason>
