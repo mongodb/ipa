@@ -430,11 +430,9 @@ The response status code **should** be
 
 - If the request for a _partial_ update is empty, the Update method **should**
   return a 200 response with no change to the resource
-- An Update method that starts a [long-running operation](0132.mdx) **must**
-  return
-  [`202 Accepted`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
-  instead, with no body, and follow IPA-132 for the `Location` header and the
-  Operations endpoint
+- An Update method **should** return
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
+  if it is a [long-running operation](0132.mdx)
 
 <Guideline.Details>
 
@@ -680,3 +678,7 @@ Examples:
 | -------------------------------------------- | --------------------- |
 | `/groups/${groupId}/clusters/${clusterName}` | `updateGroupCluster`  |
 | (Singleton) `/groups/${groupId}/settings`    | `updateGroupSettings` |
+
+## Further Reading
+
+- [IPA-132: Long-Running Operations](0132.mdx)

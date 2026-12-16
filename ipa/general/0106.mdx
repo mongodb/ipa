@@ -276,11 +276,9 @@ paths:
 The response status code **must** be
 [201 Created](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/201)
 
-- A Create method that starts a [long-running operation](0132.mdx) **must**
-  return
+- A Create method **should** return
   [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
-  instead, with no body, and follow IPA-132 for the `Location` header and the
-  Operations endpoint
+  if it is a [long-running operation](0132.mdx)
 
 <Guideline.Details>
 
@@ -463,3 +461,7 @@ Examples:
 | Resource Identifier           | Operation ID         |
 | ----------------------------- | -------------------- |
 | `/groups/${groupId}/clusters` | `createGroupCluster` |
+
+## Further Reading
+
+- [IPA-132: Long-Running Operations](0132.mdx)
