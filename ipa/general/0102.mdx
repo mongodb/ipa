@@ -962,81 +962,21 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-102-must-cascade-delete-children" given="delete-operation" enforcement="review" implementation effort="explore">
+<Guideline id="IPA-102-must-not-orphan-child-resources" given="delete-operation" enforcement="review" implementation effort="explore">
 
-Deleting a parent resource **must** delete its associated child resources
-(nested collections imply a cascade effect).
+A child resource **must not** outlive its parent resource. Deleting a parent
+resource **must** result in the deletion of its nested child resources.
+
+How clients trigger that deletion, and what the API does when they don't, is
+described in [IPA-108: Cascading Delete](0108.mdx#cascading-delete).
 
 <Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}:
-    delete:
-      operationId: deleteGroup
-      description: >
-        Deletes the project and all tasks nested under it.
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Project and its tasks were deleted.
-  /groups/{groupId}/tasks/{taskId}:
-    get:
-      operationId: getTask
-```
-
-<Example.Reason>
-  `tasks` is nested under `groups`. Deleting a project removes the tasks under
-  it, and the delete operation says so. Nothing is left pointing at a project
-  that no longer exists.
-</Example.Reason>
-
-</Example.Correct>
-
-<Example.Incorrect>
-
-```yaml
-paths:
-  /groups/{groupId}:
-    delete:
-      operationId: deleteGroup
-      description: >
-        Deletes the project. Tasks under the project are kept and must be
-        deleted separately.
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Project deleted.
-  /groups/{groupId}/tasks/{taskId}:
-    get:
-      operationId: getTask
-```
-
-<Example.Reason>
-  The tasks sit under the project, so deleting the project has to delete them.
-  This delete keeps them around instead, which leaves tasks referencing a
-  project that is gone. The hierarchy promised a cascade; this breaks it.
-</Example.Reason>
-
-</Example.Incorrect>
 
 <Workflow>
   <Workflow.Step>Scan `$.paths` for nested collections: a path segment of the form `/{parentId}/<childCollection>` where the child sits under a parent resource path.</Workflow.Step>
   <Workflow.Step>For each parent resource path with children nested under it, check whether `$.paths` defines a `delete` operation on the parent (for example `delete` on `/groups/{groupId}`).</Workflow.Step>
-  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm they state the cascade: deleting the parent removes the nested children.</Workflow.Step>
-  <Workflow.Step>Flag the operation when the docs say children are kept, say they must be deleted separately, or stay silent about what happens to nested resources.</Workflow.Step>
+  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm that it does not say children are kept, or must be cleaned up separately, after the parent is deleted.</Workflow.Step>
+  <Workflow.Step>Flag the operation when the docs say children are kept or left behind after the parent is deleted. Opt-in and rejection behaviour is covered by IPA-108.</Workflow.Step>
 </Workflow>
 
 </Guideline.Details>

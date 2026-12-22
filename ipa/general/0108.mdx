@@ -294,17 +294,20 @@ DELETE /groups/${groupId}/clusters/${clusterName}
 
 ### Cascading Delete
 
-Sometimes, it may be necessary for users to be able to delete a resource as well
-as all applicable child resources. However, since deletion is usually permanent,
-it is also important that users not do so accidentally, as reconstructing
-wiped-out child resources may be quite challenging.
+A child resource does not outlive its parent (see
+[IPA-102](0102.mdx#nested-collections)), so deleting a parent resource ends with
+its child resources deleted too. However, since deletion is usually permanent,
+it is also important that users not delete child resources accidentally, as
+reconstructing wiped-out child resources may be quite challenging. The cascade
+is therefore always opt-in, never opt-out.
 
 <Guidelines>
 
 <Guideline id="IPA-108-must-not-delete-child-resources-by-default" given="delete-operation" enforcement="review" implementation effort="explore">
 
 The API **must not** automatically delete child resources when a parent resource
-is deleted.
+is deleted. Without an explicit opt-in, the API **must** reject the delete while
+child resources exist.
 
 <Guideline.Details>
 
@@ -314,7 +317,7 @@ is deleted.
 {
   "error": 400,
   "reason": "Bad Request",
-  "detail": "Please delete all clusters in this project before deleting the project.",
+  "detail": "This project still has clusters. Delete them first, or set cascading=true to delete them together with the project.",
   "errorCode": "BAD_REQUEST",
   "parameters": []
 }
@@ -323,7 +326,7 @@ is deleted.
 <Example.Reason>
   The API fails with a validation error if child resources are present, instead
   of deleting them. The validation should instruct the user which child
-  resources to delete first.
+  resources to delete first, or that they can opt in to the cascade.
 </Example.Reason>
 
 </Example.Correct>
