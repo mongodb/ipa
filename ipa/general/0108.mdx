@@ -299,9 +299,7 @@ A child resource does not outlive its parent (see
 its child resources deleted too. However, since deletion is usually permanent,
 it is also important that users not delete child resources accidentally, as
 reconstructing wiped-out child resources may be quite challenging. The cascade
-is therefore always opt-in, never opt-out: unless the client opts in, the API
-rejects the delete and tells the client which child resources to delete first or
-that it can opt in to the cascade.
+is therefore always opt-in, never opt-out.
 
 <Guidelines>
 

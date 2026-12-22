@@ -967,18 +967,16 @@ paths:
 A child resource **must not** outlive its parent resource. Deleting a parent
 resource **must** result in the deletion of its nested child resources.
 
-API consumers **may** opt in to a [cascading delete](0108.mdx#cascading-delete)
-to delete the nested child resources together with the parent. Without the
-opt-in, the API **must** reject the delete while child resources exist. See
-[IPA-108](0108.mdx#cascading-delete) for how the opt-in works, with examples.
+How clients trigger that deletion, and what the API does when they don't, is
+described in [IPA-108: Cascading Delete](0108.mdx#cascading-delete).
 
 <Guideline.Details>
 
 <Workflow>
   <Workflow.Step>Scan `$.paths` for nested collections: a path segment of the form `/{parentId}/<childCollection>` where the child sits under a parent resource path.</Workflow.Step>
   <Workflow.Step>For each parent resource path with children nested under it, check whether `$.paths` defines a `delete` operation on the parent (for example `delete` on `/groups/{groupId}`).</Workflow.Step>
-  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm that the parent is never deleted while its children are kept: the delete is rejected while children exist, and succeeds only once they are deleted, either beforehand or through the opt-in `cascading=true`.</Workflow.Step>
-  <Workflow.Step>Flag the operation when the docs say children are kept or left behind after the parent is deleted, or stay silent about nested resources. Cascading without an opt-in is covered by IPA-108.</Workflow.Step>
+  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm that it does not say children are kept, or must be cleaned up separately, after the parent is deleted.</Workflow.Step>
+  <Workflow.Step>Flag the operation when the docs say children are kept or left behind after the parent is deleted. Opt-in and rejection behaviour is covered by IPA-108.</Workflow.Step>
 </Workflow>
 
 </Guideline.Details>
