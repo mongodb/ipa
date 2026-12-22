@@ -10,8 +10,12 @@ before changing a principle.
   IPA is, how IPAs are proposed and reviewed (Process), and what the `state` of
   a principle (Experimental, Adopt, Deprecated, Retired) means. Set or change
   `state` as it describes.
+- The meta IPAs (IPA-1 to IPA-5, in the 1-99 block that
+  [IPA-2](ipa/general/0002.mdx) reserves for them) say how to write IPAs. Use
+  them as the reference for any IPA you write or edit.
 - Follow [IPA-3: IPA Style and Guidance](ipa/general/0003.mdx) when you write or
   edit any IPA, in particular its
+  [Writing Style](ipa/general/0003.mdx#writing-style) and
   [Requirement Keywords](ipa/general/0003.mdx#requirement-keywords).
 - State every requirement with one of **must**, **must not**, **should**,
   **should not** or **may**, in lower case and bold. Do not state a requirement
