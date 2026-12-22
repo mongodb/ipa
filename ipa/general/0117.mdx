@@ -147,7 +147,7 @@ properties:
 
 <Guideline id="IPA-117-should-avoid-overly-technical-language" given={["schema", "operation", "parameter", "tag"]} enforcement="review" effort="reason">
 
-Descriptions **should** use plain language and simple syntax that translates
+Descriptions **should** use plain language and simple syntax, so they translate
 easily for non-English speakers.
 
 <Guideline.Details>
@@ -321,8 +321,8 @@ properties:
 
 When the same property appears in multiple polymorphic variants unified by
 `oneOf` with a discriminator (see [IPA-125](0125.mdx)), that property's
-description **should** be identical across variants, with variant-specific
-context documented in the variant schema's own `description`.
+description **should** be identical across variants. Variant-specific context
+**should** go in the variant schema's own `description`.
 
 <Guideline.Details>
 
@@ -830,8 +830,8 @@ components:
 
 <Guideline id="IPA-117-must-not-format-password-on-redacted" given="schema" enforcement="review" effort="check" dependsOn={["IPA-111"]}>
 
-A redacted sibling property whose value is a masked display (`****`, last four
-digits) **must not** use `format: password`.
+A redacted sibling property whose value is a masked display (for example `****`
+or the last four digits) **must not** use `format: password`.
 
 - The redacted value is not itself a secret.
 - Marking it as one misleads consumers and tooling.
@@ -1750,7 +1750,8 @@ paths:
 API producers **must not** use "Return All" unless the API can return _all_
 items in a collection.
 
-- Collections can be unbounded and are paginated (see [Pagination](0110.mdx)).
+- Collections can be unbounded, and an unbounded collection **must** be
+  paginated (see [Pagination](0110.mdx)).
 - If the total number of entries can exceed the page size, the client cannot
   reach the full set, so the summary cannot say "All".
 
