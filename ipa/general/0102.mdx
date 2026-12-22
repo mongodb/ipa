@@ -962,12 +962,13 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-102-must-document-child-resources-on-delete" given="delete-operation" enforcement="review" implementation effort="explore">
+<Guideline id="IPA-102-must-not-orphan-child-resources" given="delete-operation" enforcement="review" implementation effort="explore">
 
-The delete operation for a parent resource with nested child resources **must**
-state what happens to the children. By default the API does not delete them, as
-[IPA-108](0108.mdx#cascading-delete) requires, and deleting them is an explicit
-opt-in.
+A child resource **must not** outlive its parent resource. Deleting a parent
+resource **must** result in the deletion of its nested child resources, which
+the client triggers with the opt-in described in
+[IPA-108](0108.mdx#cascading-delete). Without the opt-in, the API **must**
+reject the delete while child resources exist.
 
 <Guideline.Details>
 
@@ -1004,10 +1005,11 @@ paths:
 ```
 
 <Example.Reason>
-  `tasks` is nested under `groups`. The delete operation says that children
-  block the delete unless the client opts in with `cascading=true`, so nothing
-  is deleted by surprise and nothing is left pointing at a project that no
-  longer exists.
+  `tasks` is nested under `groups`. The project is only deleted together with
+  its tasks: either the client deletes the tasks first, or it opts in with
+  `cascading=true`. Without the opt-in the API fails with 400 instead of
+  deleting the tasks, and no task is left pointing at a project that no longer
+  exists.
 </Example.Reason>
 
 </Example.Correct>
@@ -1020,7 +1022,8 @@ paths:
     delete:
       operationId: deleteGroup
       description: >
-        Deletes the project.
+        Deletes the project. Tasks under the project are kept and must be
+        deleted separately.
       parameters:
         - name: groupId
           in: path
@@ -1036,9 +1039,9 @@ paths:
 ```
 
 <Example.Reason>
-  The tasks sit under the project, but the delete operation is silent about
-  them. Clients cannot tell whether the tasks are deleted, kept or block the
-  delete.
+  The tasks sit under the project, but this delete removes the project and keeps
+  the tasks. They reference a project that is gone. The hierarchy promised that
+  children live inside their parent; this breaks it.
 </Example.Reason>
 
 </Example.Incorrect>
@@ -1046,8 +1049,8 @@ paths:
 <Workflow>
   <Workflow.Step>Scan `$.paths` for nested collections: a path segment of the form `/{parentId}/<childCollection>` where the child sits under a parent resource path.</Workflow.Step>
   <Workflow.Step>For each parent resource path with children nested under it, check whether `$.paths` defines a `delete` operation on the parent (for example `delete` on `/groups/{groupId}`).</Workflow.Step>
-  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm they state what happens to the nested children: the delete is rejected while children exist, and children are deleted only with an explicit opt-in such as `cascading=true`.</Workflow.Step>
-  <Workflow.Step>Flag the operation when the docs stay silent about nested resources. Flag it, with a pointer to IPA-108, when they say children are deleted without an opt-in.</Workflow.Step>
+  <Workflow.Step>Read that delete operation's `description` and its response descriptions. Confirm that the parent is never deleted while its children are kept: the delete is rejected while children exist, and succeeds only once they are deleted, either beforehand or through the opt-in `cascading=true`.</Workflow.Step>
+  <Workflow.Step>Flag the operation when the docs say children are kept or left behind after the parent is deleted, or stay silent about nested resources. Cascading without an opt-in is covered by IPA-108.</Workflow.Step>
 </Workflow>
 
 </Guideline.Details>
