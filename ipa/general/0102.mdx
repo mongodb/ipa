@@ -965,86 +965,14 @@ paths:
 <Guideline id="IPA-102-must-not-orphan-child-resources" given="delete-operation" enforcement="review" implementation effort="explore">
 
 A child resource **must not** outlive its parent resource. Deleting a parent
-resource **must** result in the deletion of its nested child resources, which
-the client triggers with the opt-in described in
-[IPA-108](0108.mdx#cascading-delete). Without the opt-in, the API **must**
-reject the delete while child resources exist.
+resource **must** result in the deletion of its nested child resources.
+
+API consumers **may** opt in to a [cascading delete](0108.mdx#cascading-delete)
+to delete the nested child resources together with the parent. Without the
+opt-in, the API **must** reject the delete while child resources exist. See
+[IPA-108](0108.mdx#cascading-delete) for how the opt-in works, with examples.
 
 <Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}:
-    delete:
-      operationId: deleteGroup
-      description: >
-        Deletes the project. Fails with 400 while tasks exist under the project.
-        Set `cascading=true` to delete the project and all tasks nested under
-        it.
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: cascading
-          in: query
-          schema:
-            type: boolean
-            default: false
-      responses:
-        "204":
-          description: Project, and its tasks when cascading, were deleted.
-        "400":
-          description: Tasks exist under the project and cascading is not set.
-  /groups/{groupId}/tasks/{taskId}:
-    get:
-      operationId: getTask
-```
-
-<Example.Reason>
-  `tasks` is nested under `groups`. The project is only deleted together with
-  its tasks: either the client deletes the tasks first, or it opts in with
-  `cascading=true`. Without the opt-in the API fails with 400 instead of
-  deleting the tasks, and no task is left pointing at a project that no longer
-  exists.
-</Example.Reason>
-
-</Example.Correct>
-
-<Example.Incorrect>
-
-```yaml
-paths:
-  /groups/{groupId}:
-    delete:
-      operationId: deleteGroup
-      description: >
-        Deletes the project. Tasks under the project are kept and must be
-        deleted separately.
-      parameters:
-        - name: groupId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "204":
-          description: Project deleted.
-  /groups/{groupId}/tasks/{taskId}:
-    get:
-      operationId: getTask
-```
-
-<Example.Reason>
-  The tasks sit under the project, but this delete removes the project and keeps
-  the tasks. They reference a project that is gone. The hierarchy promised that
-  children live inside their parent; this breaks it.
-</Example.Reason>
-
-</Example.Incorrect>
 
 <Workflow>
   <Workflow.Step>Scan `$.paths` for nested collections: a path segment of the form `/{parentId}/<childCollection>` where the child sits under a parent resource path.</Workflow.Step>
