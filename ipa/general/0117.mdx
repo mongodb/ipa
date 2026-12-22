@@ -147,8 +147,8 @@ properties:
 
 <Guideline id="IPA-117-should-avoid-overly-technical-language" given={["schema", "operation", "parameter", "tag"]} enforcement="review" effort="reason">
 
-Descriptions **should** avoid overly technical language and **should** prefer
-simple syntax that can easily be translated for non-English speakers.
+Descriptions **should** use plain language and simple syntax that translates
+easily for non-English speakers.
 
 <Guideline.Details>
 
@@ -321,9 +321,8 @@ properties:
 
 When the same property appears in multiple polymorphic variants unified by
 `oneOf` with a discriminator (see [IPA-125](0125.mdx)), that property's
-description **should** be identical across variants. Variant-specific context
-**should** be documented in the variant schema's own `description`, not by
-diverging the property's description between variants.
+description **should** be identical across variants, with variant-specific
+context documented in the variant schema's own `description`.
 
 <Guideline.Details>
 
@@ -767,8 +766,8 @@ itself a secret. Guidelines below govern when to apply it.
 
 <Guideline id="IPA-117-must-use-format-password-on-secrets" given="schema" enforcement="review" effort="check" dependsOn={["IPA-111"]}>
 
-**Must use** `format: password` on any property whose value is itself a secret
-per [IPA-111 — Sensitive Fields](0111.mdx#sensitive-fields).
+A property whose value is itself a secret **must** use `format: password`, as
+defined in [IPA-111: Sensitive Fields](0111.mdx#sensitive-fields).
 
 <Guideline.Details>
 
@@ -831,9 +830,11 @@ components:
 
 <Guideline id="IPA-117-must-not-format-password-on-redacted" given="schema" enforcement="review" effort="check" dependsOn={["IPA-111"]}>
 
-**Must not** use `format: password` on a redacted sibling property whose value
-is a masked display (`****`, last-4 digits, etc.). The redacted value is not
-itself a secret; marking it as such misleads consumers and tooling.
+A redacted sibling property whose value is a masked display (`****`, last four
+digits) **must not** use `format: password`.
+
+- The redacted value is not itself a secret.
+- Marking it as one misleads consumers and tooling.
 
 <Guideline.Details>
 
@@ -1746,11 +1747,12 @@ paths:
 
 <Guideline id="IPA-117-must-not-overstate-return-all" given="get-operation" enforcement="review" effort="reason" dependsOn={["IPA-110", "IPA-117-must-use-return-verb"]}>
 
-API producers **must not** use "Return All" unless the API can really return
-_all_ items in a collection. Collections may contain an unbounded number of
-entries and must be paginated (see [Pagination](0110.mdx)); if the total number
-of entries can exceed the page size and prevent the client from accessing the
-full set, do not use "All".
+API producers **must not** use "Return All" unless the API can return _all_
+items in a collection.
+
+- Collections can be unbounded and are paginated (see [Pagination](0110.mdx)).
+- If the total number of entries can exceed the page size, the client cannot
+  reach the full set, so the summary cannot say "All".
 
 <Guideline.Details>
 
@@ -1860,9 +1862,8 @@ paths:
 
 <Guideline id="IPA-117-should-use-delete-or-remove" given="delete-operation" enforcement="rule">
 
-API producers **should** use "Delete" when the operation is destroying a
-resource, and **should** use "Remove" when the resource itself is not being
-destroyed.
+API producers **should** use "Delete" when the operation destroys a resource,
+and "Remove" when the resource itself is not destroyed.
 
 <Guideline.Details>
 
@@ -1908,8 +1909,8 @@ paths:
 
 <Guideline id="IPA-117-should-use-create-or-add" given="create-operation" enforcement="rule">
 
-API producers **should** use "Create" when the operation is creating a resource,
-and **should** use "Add" when the resource itself is not being created.
+API producers **should** use "Create" when the operation creates a resource, and
+"Add" when the resource itself is not created.
 
 <Guideline.Details>
 
