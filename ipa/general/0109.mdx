@@ -392,11 +392,14 @@ paths:
 
 <Guideline id="IPA-109-should-derive-operation-id-nouns" given="operation" enforcement="review" effort="reason">
 
-The custom method noun(s) **should** follow the collection identifiers in the
-Operation ID, as defined in [IPA-103](0103.mdx#naming).
+The nouns in a custom method Operation ID **should** follow the resource
+identifier and the custom method name.
 
-- Derive the custom method noun(s) from the path section delimited by the colon
-  (:) character
+- Start with the collection identifiers from the resource identifier, in
+  singular form, as defined in [IPA-103](0103.mdx#naming)
+- Add the custom method noun(s) from the path section after the colon (:)
+- Make the last noun plural if the method applies to a collection of resources
+- Make the last noun singular if the method applies to a single resource
 
 <Guideline.Details>
 
@@ -417,6 +420,22 @@ paths:
 
 </Example.Correct>
 
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/clusters:search:
+    post:
+      operationId: searchGroupClusters
+```
+
+<Example.Reason>
+  The method applies to the collection of clusters, so the last noun `Clusters`
+  is plural.
+</Example.Reason>
+
+</Example.Correct>
+
 <Workflow>
   <Workflow.Step>
     List the collection identifiers in the resource identifier (for example
@@ -431,8 +450,13 @@ paths:
     identifiers followed by the custom method noun(s).
   </Workflow.Step>
   <Workflow.Step>
+    Confirm the last noun is plural when the method applies to a collection of
+    resources, and singular when it applies to a single resource.
+  </Workflow.Step>
+  <Workflow.Step>
     Flag an operation ID whose nouns do not derive from the resource identifier
-    and the custom method name.
+    and the custom method name, or whose last noun does not match the scope of
+    the method.
   </Workflow.Step>
 </Workflow>
 
