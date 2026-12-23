@@ -84,6 +84,16 @@ jobs:
       pages: read
     runs-on: ubuntu-latest
     steps:
+      # The deploy action configures git inside the workspace, so it must be
+      # a git repository. Check out the PR's base branch only — never pull
+      # request content — and persist no credentials: no pull request code
+      # runs in this job.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
+
       # No artifact is needed when the preview is being removed: the removal
       # deploys the preview action's own empty directory.
       - name: Download site
