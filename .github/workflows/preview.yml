@@ -1,0 +1,66 @@
+# Deploys a preview of the Docusaurus site for each pull request to
+# https://mongodb.github.io/ipa/pr-preview/pr-<number>/ and posts a comment on
+# the PR with the link. Previews are removed when the PR is closed.
+name: PR site preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# contents: write pushes the preview to the gh-pages branch,
+# pull-requests: write posts the comment, pages: read lets the action wait
+# for the Pages deployment so the posted link is live immediately.
+permissions:
+  contents: write
+  pull-requests: write
+  pages: read
+
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # Trusted collaborators only. Fork pull requests never receive a write
+    # token, and the author check also skips previews for anyone who is not
+    # an owner, an organization member or a collaborator on this repository,
+    # even when they push a branch into it.
+    if: >-
+      github.event.pull_request.head.repo.fork == false &&
+      contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Install dependencies
+        # No build is needed when the preview is being removed.
+        if: github.event.action != 'closed'
+        run: npm ci
+
+      - name: Build Docusaurus site
+        if: github.event.action != 'closed'
+        env:
+          # The preview is served from a subdirectory of the Pages site, so
+          # the build must use the preview's base URL.
+          DOCUSAURUS_BASE_URL: /ipa/pr-preview/pr-${{ github.event.number }}/
+        run: npm run docusaurus:build
+
+      - name: Deploy preview
+        uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          source-dir: build
+          preview-branch: gh-pages
+          # Hold the run until Pages has published the preview, so the
+          # comment link works as soon as it is posted.
+          wait-for-pages-deployment: true
+          # The default QR code provider is a third-party service; keep the
+          # preview URL out of it.
+          qr-code: false

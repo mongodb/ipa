@@ -16,7 +16,9 @@ const config: Config = {
 
   title: "IPA - Improvement Proposal for APIs",
   url: "https://mongodb.github.io", // Your website URL
-  baseUrl: "/ipa/",
+  // PR previews are served from a subdirectory of the Pages site, so the
+  // preview workflow overrides the base URL at build time.
+  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? "/ipa/",
   onBrokenLinks: "throw",
   onBrokenMarkdownLinks: "warn",
   favicon: "img/favicon.ico",
