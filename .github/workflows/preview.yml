@@ -7,32 +7,41 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
 
-# contents: write pushes the preview to the gh-pages branch,
-# pull-requests: write posts the comment, pages: read lets the action wait
-# for the Pages deployment so the posted link is live immediately.
-permissions:
-  contents: write
-  pull-requests: write
-  pages: read
+# Least privilege: the workflow grants nothing by default. The build job runs
+# untrusted pull request code (its npm dependencies), so it only gets read
+# access. The deploy job runs no pull request code at all, so it alone holds
+# the write permissions.
+permissions: {}
 
 concurrency:
   group: preview-${{ github.event.number }}
   cancel-in-progress: true
 
 jobs:
-  preview:
+  # Builds the site from the pull request head.
+  build:
     # Trusted collaborators only. Fork pull requests never receive a write
     # token, and the author check also skips previews for anyone who is not
     # an owner, an organization member or a collaborator on this repository,
-    # even when they push a branch into it.
+    # even when they push a branch into it. Dependabot is allowed explicitly:
+    # its PRs come from branches in this repository but with CONTRIBUTOR
+    # association. Nothing to build when the preview is being removed.
     if: >-
-      github.event.pull_request.head.repo.fork == false &&
+      github.event.pull_request.head.repo.fork == false && (
       contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'),
-      github.event.pull_request.author_association)
+      github.event.pull_request.author_association) ||
+      github.event.pull_request.user.login == 'dependabot[bot]') &&
+      github.event.action != 'closed'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # The build runs untrusted dependency code; leave no credentials
+          # behind for it to use.
+          persist-credentials: false
 
       - name: Use Node.js 22.x
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -41,17 +50,48 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        # No build is needed when the preview is being removed.
-        if: github.event.action != 'closed'
         run: npm ci
 
       - name: Build Docusaurus site
-        if: github.event.action != 'closed'
         env:
           # The preview is served from a subdirectory of the Pages site, so
           # the build must use the preview's base URL.
           DOCUSAURUS_BASE_URL: /ipa/pr-preview/pr-${{ github.event.number }}/
         run: npm run docusaurus:build
+
+      - name: Upload site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: build
+
+  # Deploys the built site, or removes the preview on PR close.
+  deploy:
+    needs: build
+    # Same trusted-collaborator gate as the build job. Runs even when the
+    # build was skipped: on closed events the build is skipped and this job
+    # removes the preview. It does not run when the build failed, so a broken
+    # build never wipes the last good preview.
+    if: >-
+      always() && github.event.pull_request.head.repo.fork == false && (
+      contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.pull_request.author_association) ||
+      github.event.pull_request.user.login == 'dependabot[bot]') &&
+      (github.event.action == 'closed' || needs.build.result == 'success')
+    permissions:
+      contents: write
+      pull-requests: write
+      pages: read
+    runs-on: ubuntu-latest
+    steps:
+      # No artifact is needed when the preview is being removed: the removal
+      # deploys the preview action's own empty directory.
+      - name: Download site
+        if: github.event.action != 'closed'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: build
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2

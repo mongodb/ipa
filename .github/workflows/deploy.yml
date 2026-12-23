@@ -8,7 +8,7 @@ on:
   push:
     branches:
       - main
-  # Lets the first gh-pages push be triggered by hand, before a merge.
+  # Lets the deploy be re-run by hand on main.
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,9 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    # workflow_dispatch can be triggered from any branch; never publish
+    # anything but main to the live site root.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
