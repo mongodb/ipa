@@ -262,60 +262,6 @@ GET /groups/${groupId}/clusters
 
 <Guidelines>
 
-<Guideline id="IPA-105-must-operation-id-unique" given="get-operation" enforcement="rule" effort="check">
-
-Operation ID **must** be unique.
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    get:
-      operationId: listGroupClusters
-  /groups/{groupId}/users:
-    get:
-      operationId: listGroupUsers
-```
-
-<Example.Reason>
-  Each operation has a distinct `operationId`, so no two operations collide.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-105-must-operation-id-camel-case" given="get-operation" enforcement="rule" effort="check">
-
-Operation ID **must** be in `camelCase`.
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    get:
-      operationId: listGroupClusters
-```
-
-<Example.Reason>
-  `listGroupClusters` starts with a lowercase letter and capitalizes each
-  subsequent word, following `camelCase`.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-105-must-operation-id-start-with-list" given="get-operation" enforcement="rule" effort="check">
 
 Operation ID **must** start with the verb "list".
@@ -342,36 +288,10 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-105-should-operation-id-followed-by-noun" given="get-operation" enforcement="review" effort="check">
+<Guideline id="IPA-105-should-use-plural-last-noun" given="get-operation" enforcement="review" effort="check">
 
-Operation ID **should** be followed by a noun or compound noun.
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    get:
-      operationId: listGroupClusters
-```
-
-<Example.Reason>
-  The verb `list` is followed by the compound noun `GroupClusters`, naming what
-  is listed.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-105-should-noun-from-collection-identifiers" given="get-operation" enforcement="review" effort="reason">
-
-The noun(s) in the Operation ID **should** be the collection identifiers from
-the resource identifier in singular form, where the last noun is in plural form.
+The last noun in a List Operation ID **should** be in plural form. The other
+nouns follow [IPA-103](0103.mdx#naming).
 
 <Guideline.Details>
 
@@ -385,25 +305,22 @@ paths:
 ```
 
 <Example.Reason>
-  For `/groups/{groupId}/clusters`, the collection identifiers are `groups` and
-  `clusters`; the leading noun is singularized to `Group` and the final noun
-  stays plural as `Clusters`, giving `listGroupClusters`.
+  `list` returns a collection, so the final noun stays plural: `Clusters`. The
+  leading noun is singular: `Group`.
 </Example.Reason>
 
 </Example.Correct>
 
 <Workflow>
   <Workflow.Step>
-    Extract the collection identifiers from the resource URI in order, ignoring
-    path parameters.
+    Take the last noun of the `operationId`, after the `list` verb.
   </Workflow.Step>
   <Workflow.Step>
-    Singularize each collection identifier except the last, which stays plural,
-    and concatenate them in `camelCase` after the `list` verb.
+    Confirm it is the plural form of the last collection identifier in the
+    resource identifier.
   </Workflow.Step>
   <Workflow.Step>
-    Compare the result to the actual `operationId`; if they differ, flag the
-    naming mismatch.
+    Flag the operation if the last noun is singular.
   </Workflow.Step>
 </Workflow>
 

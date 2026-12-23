@@ -531,63 +531,6 @@ documentation.
 
 <Guidelines>
 
-<Guideline id="IPA-107-must-have-unique-operation-id" given="update-operation" enforcement="automatable">
-
-Operation ID **must** be unique
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    patch:
-      operationId: updateGroupCluster
-  /groups/{groupId}/settings:
-    patch:
-      operationId: updateGroupSettings
-```
-
-<Example.Reason>
-  Each operation has a distinct `operationId`. Generated SDKs produce one method
-  per operation, so unique IDs are required for the generated method names not
-  to collide.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-107-must-use-camelcase-operation-id" given="update-operation" enforcement="automatable">
-
-Operation ID **must** be in `camelCase`
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    patch:
-      operationId: updateGroupCluster
-```
-
-<Example.Reason>
-  `updateGroupCluster` is `camelCase`: a lowercase first letter and each
-  subsequent word capitalized. This is the form code generators expect when
-  turning operation IDs into method names.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-107-must-start-operation-id-with-update" given="update-operation" enforcement="automatable">
 
 Operation ID **must** start with the verb "update"
@@ -615,59 +558,9 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-107-should-follow-update-with-noun" given="update-operation" enforcement="review" effort="reason">
-
-Operation ID **should** be followed by a noun or compound noun
-
-- The noun(s) in the Operation ID **should** be the collection identifiers from
-  the resource identifier in singular form
-  - If the resource is a [singleton resource](0113.mdx), the last noun **may**
-    be the plural form of the collection identifier
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    patch:
-      operationId: updateGroupCluster
-  /groups/{groupId}/settings:
-    patch:
-      operationId: updateGroupSettings
-```
-
-<Example.Reason>
-  `updateGroupCluster` follows the verb with the collection identifiers
-  (`groups`, `clusters`) in singular form. For the singleton `/groups/{groupId}
-  /settings`, the last noun stays plural (`Settings`), which the singleton
-  exception allows.
-</Example.Reason>
-
-</Example.Correct>
-
-<Workflow>
-  <Workflow.Step>
-    For each Update operation, take the operation ID and strip the leading
-    `update` verb to isolate the noun(s).
-  </Workflow.Step>
-  <Workflow.Step>
-    Derive the expected noun(s) from the resource identifier's collection
-    segments in singular form (e.g. `groups`/`clusters` → `GroupCluster`).
-  </Workflow.Step>
-  <Workflow.Step>
-    Compare. For singleton resources, allow the last noun to be the plural form
-    of the collection identifier.
-  </Workflow.Step>
-  <Workflow.Step>
-    Flag operation IDs whose nouns don't match the resource's collection
-    identifiers.
-  </Workflow.Step>
-</Workflow>
-
-</Guideline.Details>
-
+<Guideline id="IPA-107-may-use-plural-for-singleton" enforcement="advisory">
+  If the resource is a [singleton](0113.mdx), the last noun **may** be the
+  plural form of the collection identifier.
 </Guideline>
 
 </Guidelines>

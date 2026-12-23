@@ -421,58 +421,6 @@ documentation.
 
 <Guidelines>
 
-<Guideline id="IPA-108-must-unique-operation-id" given="delete-operation" enforcement="automatable">
-
-Operation ID **must** be unique
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    delete:
-      operationId: deleteGroupCluster
-```
-
-<Example.Reason>
-  `deleteGroupCluster` is not reused by any other operation, so each operation
-  in the spec has a distinct identifier.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-108-must-camel-case-operation-id" given="delete-operation" enforcement="automatable">
-
-Operation ID **must** be in `camelCase`
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    delete:
-      operationId: deleteGroupCluster
-```
-
-<Example.Reason>
-  `deleteGroupCluster` is `camelCase`: lowercase first word, each subsequent
-  word capitalized, no separators.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-108-must-start-with-delete" given="delete-operation" enforcement="automatable">
 
 Operation ID **must** start with the verb "delete"
@@ -491,60 +439,6 @@ paths:
 <Example.Reason>
   The operation ID begins with the verb `delete`, identifying it as a delete
   method.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-108-should-follow-with-noun" given="delete-operation" enforcement="review" effort="reason">
-
-Operation ID **should** be followed by a noun or compound noun
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    delete:
-      operationId: deleteGroupCluster
-```
-
-<Example.Reason>
-  The verb `delete` is followed by the compound noun `GroupCluster`, naming the
-  resource being deleted.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-108-should-use-singular-collection-identifiers" given="delete-operation" enforcement="review" effort="reason">
-
-The noun(s) in the Operation ID **should** be the collection identifiers from
-the resource identifier in singular form
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:
-    delete:
-      operationId: deleteGroupCluster
-```
-
-<Example.Reason>
-  The resource identifier `/groups/${groupId}/clusters/${clusterName}` has
-  collection identifiers `groups` and `clusters`; the operation ID uses their
-  singular forms, `Group` and `Cluster`.
 </Example.Reason>
 
 </Example.Correct>

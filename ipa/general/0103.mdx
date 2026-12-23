@@ -779,4 +779,63 @@ paths:
 
 </Guideline>
 
+<Guideline id="IPA-103-should-use-singular-collection-identifiers" given="operation" enforcement="review" effort="reason">
+
+An Operation ID **should** be a verb followed by the collection identifiers of
+the resource identifier, in singular form.
+
+- Each method IPA sets the verb and its own exceptions, such as
+  [singleton resources](0104.mdx) and [List](0105.mdx)
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/tasks/{taskId}:
+    get:
+      operationId: getGroupTask
+```
+
+<Example.Reason>
+  `GroupTask` is the collection identifiers `groups` and `tasks` in singular
+  form, so the name mirrors the resource path.
+</Example.Reason>
+
+</Example.Correct>
+
+<Example.Incorrect>
+
+```yaml
+paths:
+  /groups/{groupId}/tasks/{taskId}:
+    get:
+      operationId: getGroupsTasks
+```
+
+<Example.Reason>
+  The plural collection names do not match the single task being retrieved.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Workflow>
+  <Workflow.Step>
+    Extract the collection identifiers from the resource identifier in order,
+    ignoring path parameters.
+  </Workflow.Step>
+  <Workflow.Step>
+    Singularize each identifier and concatenate them in `camelCase` after the
+    verb.
+  </Workflow.Step>
+  <Workflow.Step>
+    Compare the result to the `operationId` and flag a naming mismatch.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
 </Guidelines>
