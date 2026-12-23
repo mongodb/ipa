@@ -779,4 +779,70 @@ paths:
 
 </Guideline>
 
+<Guideline id="IPA-103-should-use-singular-collection-identifiers" given="operation" enforcement="automatable" effort="reason" dependsOn={["IPA-104-must-start-with-get-verb", "IPA-105-must-operation-id-start-with-list", "IPA-106-must-start-with-create", "IPA-107-must-start-operation-id-with-update", "IPA-108-must-start-with-delete", "IPA-109-must-start-operation-id-with-verb"]}>
+
+An Operation ID **should** be a verb followed by the collection identifiers of
+the resource identifier, in singular form.
+
+- Each method IPA sets the verb
+- [IPA-105](0105.mdx) states the exception for List methods
+- [IPA-109](0109.mdx) defines how custom methods derive the verb and the last
+  noun
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/tasks/{taskId}:
+    get:
+      operationId: getGroupTask
+```
+
+<Example.Reason>
+  `GroupTask` is the collection identifiers `groups` and `tasks` in singular
+  form, so the name mirrors the resource path.
+</Example.Reason>
+
+</Example.Correct>
+
+<Example.Incorrect>
+
+```yaml
+paths:
+  /groups/{groupId}/tasks/{taskId}:
+    get:
+      operationId: getGroupsTasks
+```
+
+<Example.Reason>
+  The plural collection names do not match the single task being retrieved.
+</Example.Reason>
+
+</Example.Incorrect>
+
+<Workflow>
+  <Workflow.Step>
+    Extract the collection identifiers from the resource identifier in order,
+    ignoring path parameters.
+  </Workflow.Step>
+  <Workflow.Step>
+    Singularize each identifier and concatenate them in `camelCase` after the
+    verb.
+  </Workflow.Step>
+  <Workflow.Step>
+    Compare the result to the `operationId` and flag a naming mismatch.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-103-may-use-plural-for-singleton" enforcement="advisory">
+  If the resource is a [singleton](0113.mdx), the last noun of the Operation ID
+  **may** be the plural form of the collection identifier.
+</Guideline>
+
 </Guidelines>

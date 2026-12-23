@@ -323,58 +323,6 @@ documentation.
 
 <Guidelines>
 
-<Guideline id="IPA-106-must-unique-operation-id" given="create-operation" enforcement="automatable">
-
-Operation ID **must** be unique
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    post:
-      operationId: createGroupCluster
-```
-
-<Example.Reason>
-  `createGroupCluster` is not reused by any other operation, so each operation
-  in the spec has a distinct identifier.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-106-must-camel-case-operation-id" given="create-operation" enforcement="automatable">
-
-Operation ID **must** be in `camelCase`
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    post:
-      operationId: createGroupCluster
-```
-
-<Example.Reason>
-  `createGroupCluster` is `camelCase`: lowercase first word, each subsequent
-  word capitalized, no separators.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-106-must-start-with-create" given="create-operation" enforcement="automatable">
 
 Operation ID **must** start with the verb "create"
@@ -393,60 +341,6 @@ paths:
 <Example.Reason>
   The operation ID begins with the verb `create`, identifying it as a create
   method.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-106-should-follow-with-noun" given="create-operation" enforcement="review" effort="reason">
-
-Operation ID **should** be followed by a noun or compound noun
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    post:
-      operationId: createGroupCluster
-```
-
-<Example.Reason>
-  The verb `create` is followed by the compound noun `GroupCluster`, naming the
-  resource being created.
-</Example.Reason>
-
-</Example.Correct>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-106-should-use-singular-collection-identifiers" given="create-operation" enforcement="review" effort="reason">
-
-The noun(s) in the Operation ID **should** be the collection identifiers from
-the resource identifier in singular form
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters:
-    post:
-      operationId: createGroupCluster
-```
-
-<Example.Reason>
-  The resource identifier `/groups/${groupId}/clusters` has collection
-  identifiers `groups` and `clusters`; the operation ID uses their singular
-  forms, `Group` and `Cluster`.
 </Example.Reason>
 
 </Example.Correct>

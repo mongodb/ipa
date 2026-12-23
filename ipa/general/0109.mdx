@@ -332,97 +332,6 @@ POST /groups/${groupId}/clusters/${clusterName}:removeNode
 
 <Guidelines>
 
-<Guideline id="IPA-109-must-have-unique-operation-id" given="operation" enforcement="automatable">
-
-Operation ID **must** be unique
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:pause:
-    post:
-      operationId: pauseGroupCluster
-  /groups/{groupId}/clusters/{clusterName}:addNode:
-    post:
-      operationId: addGroupClusterNode
-```
-
-<Example.Reason>
-  Each operation has its own distinct `operationId`. Unique operation IDs let
-  generated clients expose one unambiguous method per operation.
-</Example.Reason>
-
-</Example.Correct>
-
-<Example.Incorrect>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:pause:
-    post:
-      operationId: clusterAction
-  /groups/{groupId}/clusters/{clusterName}:resume:
-    post:
-      operationId: clusterAction
-```
-
-<Example.Reason>
-  Two operations share the `operationId` `clusterAction`. A duplicate operation
-  ID collides in generated code, where one method name would have to stand for
-  two different operations.
-</Example.Reason>
-
-</Example.Incorrect>
-
-</Guideline.Details>
-
-</Guideline>
-
-<Guideline id="IPA-109-must-use-camel-case-operation-id" given="operation" enforcement="automatable">
-
-Operation ID **must** be in `camelCase`
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:pause:
-    post:
-      operationId: pauseGroupCluster
-```
-
-<Example.Reason>
-  `pauseGroupCluster` is `camelCase`, matching the convention used for operation
-  IDs across the API.
-</Example.Reason>
-
-</Example.Correct>
-
-<Example.Incorrect>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:pause:
-    post:
-      operationId: pause_group_cluster
-```
-
-<Example.Reason>
-  `pause_group_cluster` is `snake_case`, not `camelCase`, breaking the operation
-  ID naming convention.
-</Example.Reason>
-
-</Example.Incorrect>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-109-must-start-operation-id-with-verb" given="operation" enforcement="review" effort="check">
 
 Operation ID **must** start with the custom method verb
@@ -481,50 +390,16 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-109-should-follow-operation-id-verb-with-noun" given="operation" enforcement="review" effort="check">
-
-Operation ID **should** be followed by a noun or compound nouns
-
-<Guideline.Details>
-
-<Example.Correct>
-
-```yaml
-paths:
-  /groups/{groupId}/clusters/{clusterName}:pause:
-    post:
-      operationId: pauseGroupCluster
-```
-
-<Example.Reason>
-  After the verb `pause`, the operation ID continues with the nouns
-  `GroupCluster`, naming what the action applies to.
-</Example.Reason>
-
-</Example.Correct>
-
-<Workflow>
-  <Workflow.Step>Strip the leading verb from the operation ID.</Workflow.Step>
-  <Workflow.Step>
-    Confirm what remains is a noun or compound nouns describing the target of
-    the action.
-  </Workflow.Step>
-  <Workflow.Step>
-    Flag an operation ID that is a bare verb with no following noun.
-  </Workflow.Step>
-</Workflow>
-
-</Guideline.Details>
-
-</Guideline>
-
 <Guideline id="IPA-109-should-derive-operation-id-nouns" given="operation" enforcement="review" effort="reason">
 
-The noun(s) in the Operation ID **should** be
+The nouns in a custom method Operation ID **should** follow the resource
+identifier and the custom method name.
 
-- The collection identifiers from the resource identifier in singular form
-- The custom method noun(s)
-  - Derived from the path section delimited by the colon (:) character
+- Start with the collection identifiers from the resource identifier, in
+  singular form, as defined in [IPA-103](0103.mdx#naming)
+- Add the custom method noun(s) from the path section after the colon (:)
+- Make the last noun plural if the method applies to a collection of resources
+- Make the last noun singular if the method applies to a single resource
 
 <Guideline.Details>
 
@@ -545,6 +420,22 @@ paths:
 
 </Example.Correct>
 
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/clusters:search:
+    post:
+      operationId: searchGroupClusters
+```
+
+<Example.Reason>
+  The method applies to the collection of clusters, so the last noun `Clusters`
+  is plural.
+</Example.Reason>
+
+</Example.Correct>
+
 <Workflow>
   <Workflow.Step>
     List the collection identifiers in the resource identifier (for example
@@ -559,8 +450,13 @@ paths:
     identifiers followed by the custom method noun(s).
   </Workflow.Step>
   <Workflow.Step>
+    Confirm the last noun is plural when the method applies to a collection of
+    resources, and singular when it applies to a single resource.
+  </Workflow.Step>
+  <Workflow.Step>
     Flag an operation ID whose nouns do not derive from the resource identifier
-    and the custom method name.
+    and the custom method name, or whose last noun does not match the scope of
+    the method.
   </Workflow.Step>
 </Workflow>
 
