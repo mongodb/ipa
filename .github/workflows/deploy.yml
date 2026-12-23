@@ -1,21 +1,28 @@
+# Deploys the live site to the root of the gh-pages branch, which GitHub
+# Pages serves ("Deploy from a branch"). PR previews live under pr-preview/
+# on the same branch and are deployed by preview.yml; they must survive this
+# deployment.
 name: Deploy Docusaurus to GitHub Pages
 
 on:
   push:
     branches:
       - main
+  # Lets the deploy be re-run by hand on main.
+  workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-deploy:
+    # workflow_dispatch can be triggered from any branch; never publish
+    # anything but main to the live site root.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,18 +40,14 @@ jobs:
       - name: Build Docusaurus site
         run: npm run docusaurus:build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          path: ./build
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          branch: gh-pages
+          folder: build
+          # Clean stale files from the site root, but never touch the PR
+          # previews living under pr-preview/.
+          clean-exclude: pr-preview/
+          # Never force-push: a PR preview may be deploying to the same
+          # branch at the same time. Rebase onto it instead.
+          force: false
