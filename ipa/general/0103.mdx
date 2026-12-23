@@ -779,13 +779,14 @@ paths:
 
 </Guideline>
 
-<Guideline id="IPA-103-should-use-singular-collection-identifiers" given="operation" enforcement="review" effort="reason">
+<Guideline id="IPA-103-should-use-singular-collection-identifiers" given="operation" enforcement="automatable" effort="reason" dependsOn={["IPA-104-must-start-with-get-verb", "IPA-105-must-operation-id-start-with-list", "IPA-106-must-start-with-create", "IPA-107-must-start-operation-id-with-update", "IPA-108-must-start-with-delete", "IPA-109-must-start-operation-id-with-verb"]}>
 
 An Operation ID **should** be a verb followed by the collection identifiers of
 the resource identifier, in singular form.
 
-- Each method IPA sets the verb and its own exceptions, such as
-  [singleton resources](0104.mdx) and [List](0105.mdx)
+- Each method IPA sets the verb
+- [IPA-105](0105.mdx) and [IPA-109](0109.mdx) state the exceptions for List and
+  custom methods
 
 <Guideline.Details>
 
@@ -836,6 +837,11 @@ paths:
 
 </Guideline.Details>
 
+</Guideline>
+
+<Guideline id="IPA-103-may-use-plural-for-singleton" enforcement="advisory">
+  If the resource is a [singleton](0113.mdx), the last noun of the Operation ID
+  **may** be the plural form of the collection identifier.
 </Guideline>
 
 </Guidelines>
