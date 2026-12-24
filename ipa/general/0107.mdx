@@ -18,10 +18,9 @@ resource.
 APIs **should** provide an update method for resources unless it is not valuable
 for users to do so
 
-- [Read-only resources](0101.mdx#read-only-resources) **must not** have an
-  Update method
-- [Read-only singleton resources](0113.mdx#read-only-singleton-resources) **must
-  not** have an Update method
+- [Read-only resources](0101.mdx#read-only-resources) and
+  [read-only singleton resources](0113.mdx#read-only-singleton-resources) are
+  out of scope, as they have no Update method
 - The purpose of the Update method is to make changes to the resources without
   causing side effects
 
@@ -60,7 +59,7 @@ paths:
   <Workflow.Step>
     Identify each mutable resource — one whose state consumers are expected to
     change after creation. Read-only resources and read-only singleton resources
-    are out of scope and must not have an Update method.
+    are out of scope, as they have no Update method.
   </Workflow.Step>
   <Workflow.Step>
     For each mutable resource, confirm there is an Update method (`PATCH` or
@@ -82,11 +81,10 @@ The HTTP verb **should** be
 [`PATCH`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) and
 support partial resource update
 
-- The HTTP verb **may** be
-  [`PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) if the
-  method will only ever support full resource replacement
-- `PUT` is strongly discouraged because it becomes a backward-incompatible
-  change to add fields to the resource
+- [`PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) is
+  acceptable only if the method will only ever support full resource replacement
+- `PUT` is strongly discouraged because adding fields to the resource becomes a
+  backward-incompatible change
 
 <Guideline.Details>
 
@@ -136,13 +134,11 @@ paths:
 
 <Guideline id="IPA-107-must-contain-resource-in-request-body" given="update-operation" enforcement="review" effort="reason">
 
-The request body **must** contain the resource being updated, i.e. the resource
-or parts of the resource returned by the [Get method](0104.mdx)
+The request body **must** contain only the input fields of the resource being
+updated, i.e. the resource or parts of the resource returned by the
+[Get method](0104.mdx)
 
-- API producers **should** implement as a `UpdateRequest` suffixed object
-  - A `UpdateRequest` object **must** include only input fields
-    - In OpenAPI, this means that the `UpdateRequest` object **must not**
-      include fields with `readOnly: true`
+- In OpenAPI, input fields are the fields without `readOnly: true`
 
 <Guideline.Details>
 
@@ -184,12 +180,52 @@ components:
   </Workflow.Step>
   <Workflow.Step>
     Confirm the body is the resource (or parts of it) as returned by the Get
-    method, ideally modeled as an `UpdateRequest`-suffixed object.
+    method.
   </Workflow.Step>
   <Workflow.Step>
     Walk the request schema's properties and flag any field that is `readOnly:
-    true` on the resource — an `UpdateRequest` object must include only input
-    fields.
+    true` on the resource, as the request body includes only input fields.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-107-should-use-update-request-suffix" given="update-operation" enforcement="rule">
+
+API producers **should** implement the request body as an object with the
+`UpdateRequest` suffix
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+paths:
+  /groups/{groupId}/clusters/{clusterName}:
+    patch:
+      operationId: updateGroupCluster
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClusterUpdateRequest"
+```
+
+<Example.Reason>
+  The request body schema is `ClusterUpdateRequest`. The suffix tells clients
+  the object carries the input fields of the Update method.
+</Example.Reason>
+
+</Example.Correct>
+
+<Workflow>
+  <Workflow.Step>
+    For each Update operation, read the request body schema name.
+  </Workflow.Step>
+  <Workflow.Step>
+    Flag a request body schema without the `UpdateRequest` suffix.
   </Workflow.Step>
 </Workflow>
 
@@ -202,11 +238,9 @@ components:
 The response body **must** be the same resource returned by the
 [Get method](0104.mdx)
 
-- The Update method **must** return the complete resource to avoid complexities
-  for clients
-- If the method is a [long-running operation](0132.mdx), the response body
-  **must not** contain the resource, as the resource keeps its last successful
-  state until the operation succeeds
+- The complete resource avoids complexities for clients
+- For a [long-running operation](0132.mdx), the response body follows IPA-132,
+  as the resource keeps its last successful state until the operation succeeds
 
 <Guideline.Details>
 
@@ -254,7 +288,8 @@ paths:
 <Example.Reason>
   The Update response returns `ClusterUpdateResult`, a partial projection rather
   than the full `Cluster` returned by Get. The client cannot observe the
-  resource's complete updated state and must issue a follow-up Get to reconcile.
+  resource's complete updated state and has to issue a follow-up Get to
+  reconcile.
 </Example.Reason>
 
 </Example.Incorrect>
@@ -283,16 +318,23 @@ The Update method **must** respect the client provided values, or lack thereof,
 for all fields in the request (see
 [Client-owned fields](0111.mdx#single-owner-fields))
 
-- For partial resource updates, the Update method **must** only update fields
-  included in the request body and leave all other fields unchanged
-- For full resource replacements, the Update method **must** update the full
-  resource to match the request
-  - Any fields not included in the request body **must** be unset
-- If the client explicitly provides `null` for an optional field in the request,
-  the server **should** unset the field
-  - The server **should** return a
-    [validation error](0114.mdx#validation-errors) if the client provides `null`
-    for a field that is not nullable and cannot be unset
+<Guideline.Details>
+
+<Workflow>
+  <Workflow.Step>
+    Flag any field whose ownership is not respected, cross-checking client-owned
+    fields against [IPA-111](0111.mdx#single-owner-fields).
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-107-must-leave-omitted-fields-unchanged-on-partial-update" given="update-operation" enforcement="review" effort="reason">
+
+For a partial resource update, the Update method **must** only update the fields
+included in the request body and leave all other fields unchanged
 
 <Guideline.Details>
 
@@ -316,21 +358,103 @@ for all fields in the request (see
 
 <Workflow>
   <Workflow.Step>
-    Determine whether the operation is a partial update (`PATCH`) or a full
-    replacement (`PUT`).
+    Determine whether the operation is a partial update (`PATCH`).
   </Workflow.Step>
   <Workflow.Step>
-    For partial updates, confirm fields absent from the request body are left
-    unchanged. For full replacements, confirm absent fields are unset.
+    Confirm fields absent from the request body are left unchanged.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-107-must-unset-omitted-fields-on-full-replacement" given="update-operation" enforcement="review" effort="reason">
+
+For a full resource replacement, the Update method **must** update the full
+resource to match the request
+
+- Fields not included in the request body are unset
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+# PUT /groups/{groupId}/clusters/{clusterName}
+# Request body:
+{ "instanceSize": "M30" }
+# diskSizeGB is not in the request, so it is unset.
+```
+
+<Example.Reason>
+  This is a full replacement (`PUT`). The resource ends up matching the request
+  exactly, so `diskSizeGB`, which the client did not send, is unset.
+</Example.Reason>
+
+</Example.Correct>
+
+<Workflow>
+  <Workflow.Step>
+    Determine whether the operation is a full replacement (`PUT`).
   </Workflow.Step>
   <Workflow.Step>
-    Check `null` handling: an explicit `null` on an optional field should unset
-    it, and a `null` on a non-nullable field that cannot be unset should yield a
-    validation error.
+    Confirm fields absent from the request body are unset.
+  </Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-107-should-unset-field-on-explicit-null" given="update-operation" enforcement="review" effort="reason">
+
+If the client explicitly provides `null` for an optional field in the request,
+the server **should** unset the field
+
+<Guideline.Details>
+
+<Example.Correct>
+
+```yaml
+# PATCH /groups/{groupId}/clusters/{clusterName}
+# Request body:
+{ "description": null }
+# The optional description field is unset.
+```
+
+<Example.Reason>
+  The client sends `null` for the optional `description` field, so the server
+  unsets it instead of ignoring the value.
+</Example.Reason>
+
+</Example.Correct>
+
+<Workflow>
+  <Workflow.Step>
+    For each optional field, check how an explicit `null` is handled.
+  </Workflow.Step>
+  <Workflow.Step>Flag a `null` that leaves the field set.</Workflow.Step>
+</Workflow>
+
+</Guideline.Details>
+
+</Guideline>
+
+<Guideline id="IPA-107-should-reject-null-on-non-nullable-field" given="update-operation" enforcement="review" effort="reason">
+
+The server **should** return a [validation error](0114.mdx#validation-errors) if
+the client provides `null` for a field that is not nullable and cannot be unset
+
+<Guideline.Details>
+
+<Workflow>
+  <Workflow.Step>
+    For each field that is not nullable and cannot be unset, check how an
+    explicit `null` is handled.
   </Workflow.Step>
   <Workflow.Step>
-    Flag any field whose ownership is not respected, cross-checking client-owned
-    fields against [IPA-111](0111.mdx#single-owner-fields).
+    Flag a `null` that is accepted instead of returning a validation error.
   </Workflow.Step>
 </Workflow>
 
@@ -342,8 +466,8 @@ for all fields in the request (see
 
 Update operations **must not** accept query parameters
 
-- Query parameters are usually a sign of a side effect that standard methods
-  **must not** cause
+- Query parameters are usually a sign of a side effect, which standard methods
+  do not cause
 
 <Guideline.Details>
 
@@ -412,7 +536,7 @@ paths:
 
 <Example.Reason>
   The `restart` query parameter turns a plain Update into something that also
-  reboots the cluster — a side effect a standard method must not cause. Query
+  reboots the cluster — a side effect a standard method does not cause. Query
   parameters on an Update are the usual signature of exactly this kind of hidden
   behavior.
 </Example.Reason>
@@ -428,11 +552,10 @@ paths:
 The response status code **should** be
 [`200 OK`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
 
-- If the request for a _partial_ update is empty, the Update method **should**
-  return a 200 response with no change to the resource
-- If the method is a [long-running operation](0132.mdx), the response status
-  code **must** be
-  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
+- An empty _partial_ update request returns 200 with no change to the resource
+- For a [long-running operation](0132.mdx), the response status code is
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202),
+  as IPA-132 requires
 
 <Guideline.Details>
 
@@ -469,8 +592,8 @@ paths:
 
 Resources **should** provide a single canonical update operation
 
-- If a resource has multiple Update methods, it's possible one, or all of them,
-  **may** be [custom methods](0109.mdx)
+- If a resource has multiple Update methods, some or all of them can be
+  [custom methods](0109.mdx)
 
 <Guideline.Details>
 
