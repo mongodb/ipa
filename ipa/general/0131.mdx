@@ -181,23 +181,27 @@ the semantic.
 ### `x-xgen-default-mapping`
 
 - **Purpose.** Declare the default variant of a polymorphic schema: the variant
-  that applies when a client omits the schema's discriminator property. OpenAPI
-  3.1 has no way to name a default variant, and the OAS 3.2
-  `discriminator.defaultMapping` field identifies it by schema reference rather
-  than by mapping key, so tooling that resolves variants through the mapping
-  cannot use it directly. When a variant is itself polymorphic, a default at
-  each level lets a client resolve a concrete type even when every selector
-  property is omitted.
+  that applies when a client omits the schema's discriminator property. In a
+  `oneOf` with a discriminator, the selector property is declared inside each
+  variant (usually as a single-value enum), so there is no single schema where a
+  standard `default` could name the variant, and a `default` in one variant
+  would contradict the others. The OAS 3.2 `discriminator.defaultMapping` field
+  identifies the default by schema reference rather than by mapping key, so
+  tooling that resolves variants through the mapping cannot use it directly.
+  When a variant is itself polymorphic, a default at each level lets a client
+  resolve a concrete type even when every selector property is omitted.
 - **Referenced by.** None — pure tooling hint. It complements the
   `discriminator` requirement in
   [IPA-125 — Single Type in Request and Response](0125.mdx#fields-containing-multiple-object-types).
 - **Placement.** On any schema that declares a `discriminator` with a `mapping`
   object.
 - **Allowed values.** String naming an existing key of that `mapping` object:
-  the variant applied when the client omits the selector. The value **must**
-  name an existing mapping key. Absence of the extension means no default
-  variant is declared. If OAS 3.2 `discriminator.defaultMapping` is also
-  present, it **must** resolve to the same variant.
+  the variant applied when the client omits the selector. An explicitly provided
+  selector value always takes precedence; the default applies only when the
+  selector is omitted. The value **must** name an existing mapping key. Absence
+  of the extension means no default variant is declared. If OAS 3.2
+  `discriminator.defaultMapping` is also present, it **must** resolve to the
+  same variant.
 - **Example:**
 
   ```yaml
