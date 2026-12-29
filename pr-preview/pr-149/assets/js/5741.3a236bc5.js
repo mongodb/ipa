@@ -1,1 +1,0 @@
-(self.webpackChunkipa=self.webpackChunkipa||[]).push([[5741],{5741:()=>{}}]);
