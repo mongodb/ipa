@@ -18,9 +18,10 @@ resource.
 APIs **should** provide an update method for resources unless it is not valuable
 for users to do so
 
-- [Read-only resources](0101.mdx#read-only-resources) and
-  [read-only singleton resources](0113.mdx#read-only-singleton-resources) are
-  out of scope, as they have no Update method
+- [Read-only resources](0101.mdx#read-only-resources) **must not** have an
+  Update method
+- [Read-only singleton resources](0113.mdx#read-only-singleton-resources) **must
+  not** have an Update method
 - The purpose of the Update method is to make changes to the resources without
   causing side effects
 
@@ -59,7 +60,8 @@ paths:
   <Workflow.Step>
     Identify each mutable resource — one whose state consumers are expected to
     change after creation. Read-only resources and read-only singleton resources
-    are out of scope, as they have no Update method.
+    are out of scope, as IPA-101 and IPA-113 bar them from having an Update
+    method.
   </Workflow.Step>
   <Workflow.Step>
     For each mutable resource, confirm there is an Update method (`PATCH` or
@@ -81,8 +83,9 @@ The HTTP verb **should** be
 [`PATCH`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) and
 support partial resource update
 
-- [`PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) is
-  acceptable only if the method will only ever support full resource replacement
+- The HTTP verb **may** be
+  [`PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) if the
+  method will only ever support full resource replacement
 - `PUT` is strongly discouraged because adding fields to the resource becomes a
   backward-incompatible change
 
@@ -138,7 +141,8 @@ The request body **must** contain only the input fields of the resource being
 updated, i.e. the resource or parts of the resource returned by the
 [Get method](0104.mdx)
 
-- In OpenAPI, input fields are the fields without `readOnly: true`
+- In OpenAPI, this means that the request body **must not** include fields with
+  `readOnly: true`
 
 <Guideline.Details>
 
@@ -238,9 +242,12 @@ paths:
 The response body **must** be the same resource returned by the
 [Get method](0104.mdx)
 
-- The complete resource avoids complexities for clients
-- For a [long-running operation](0132.mdx), the response body follows IPA-132,
-  as the resource keeps its last successful state until the operation succeeds
+- The Update method **must** return the complete resource to avoid complexities
+  for clients
+- If the method is a [long-running operation](0132.mdx), the response body
+  **must not** contain the resource, as the resource keeps its last successful
+  state until the operation succeeds (see
+  [IPA-132](0132.mdx#IPA-132-lro-202-response-must-not-include-content))
 
 <Guideline.Details>
 
@@ -374,7 +381,7 @@ included in the request body and leave all other fields unchanged
 For a full resource replacement, the Update method **must** update the full
 resource to match the request
 
-- Fields not included in the request body are unset
+- Fields not included in the request body **must** be unset
 
 <Guideline.Details>
 
@@ -467,7 +474,8 @@ the client provides `null` for a field that is not nullable and cannot be unset
 Update operations **must not** accept query parameters
 
 - Query parameters are usually a sign of a side effect, which standard methods
-  do not cause
+  **must not** cause (see
+  [IPA-103](0103.mdx#IPA-103-must-not-cause-side-effects))
 
 <Guideline.Details>
 
@@ -552,10 +560,11 @@ paths:
 The response status code **should** be
 [`200 OK`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/200)
 
-- An empty _partial_ update request returns 200 with no change to the resource
-- For a [long-running operation](0132.mdx), the response status code is
-  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202),
-  as IPA-132 requires
+- If the request for a _partial_ update is empty, the Update method **should**
+  return a 200 response with no change to the resource
+- If the method is a [long-running operation](0132.mdx), the response status
+  code **must** be
+  [202 Accepted](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/202)
 
 <Guideline.Details>
 
@@ -592,7 +601,7 @@ paths:
 
 Resources **should** provide a single canonical update operation
 
-- If a resource has multiple Update methods, some or all of them can be
+- If a resource has multiple Update methods, some or all of them **may** be
   [custom methods](0109.mdx)
 
 <Guideline.Details>
